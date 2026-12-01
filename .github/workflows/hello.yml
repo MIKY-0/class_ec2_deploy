@@ -1,25 +1,24 @@
-name: deploy
+# 워크플로 이름(프로젝트 이름 아님): Actions 탭에 이 이름으로 보임
+name: hello
+# 언제 실행할지: main 브랜치에 push가 들어오면
 on:
   push:
-    branches: [main]  # ① push를 지켜볼 브랜치
+    branches: [main]
+# 할 일 묶음(job). hello는 내가 붙인 이름
 env:
   ECR_REGISTRY: 123456789012.dkr.ecr.ap-southeast-2.amazonaws.com  # ② 계정 ID, 리전
   IMAGE_NAME: spring-server  # ③ ECR 저장소 이름
 jobs:
-  deploy:
+  hello:
+    # 어디서: GitHub가 빌려주는 리눅스(Ubuntu) 컴퓨터 = 러너
     runs-on: ubuntu-latest
+    # 무엇을: 아래 단계를 위에서부터 차례로 실행
     steps:
-      - name: 코드 받기
-        uses: actions/checkout@v6
-      - name: AWS 로그인
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}  # ④ Secret Name
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}  # ④
-          aws-region: ap-southeast-2  # ⑤ ECR 리전
-      - name: ECR 로그인
-        uses: aws-actions/amazon-ecr-login@v2
-      - name: 이미지 만들고 올리기  # 아래 두 줄은 고정, 값은 자동으로 채워짐
-        run: |
-          docker build -t $ECR_REGISTRY/$IMAGE_NAME:${{ github.sha }} .
-          docker push $ECR_REGISTRY/$IMAGE_NAME:${{ github.sha }}
+      # uses = 남이 만든 액션. checkout은 git clone처럼 이번 커밋의 코드를 러너에 복사
+      - uses: actions/checkout@v6
+      # run = 러너의 리눅스 명령. 화면에 글자 출력
+      - run: echo "Hello GitHub Actions"
+      # 받은 파일 목록 보기 (checkout이 됐는지 확인)
+      - run: ls -al
+      # 러너에 Docker가 이미 설치되어 있는지 확인
+      - run: docker --version
